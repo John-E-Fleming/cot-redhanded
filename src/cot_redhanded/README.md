@@ -272,8 +272,14 @@ a test, and is to be fixed in its own change with a version bump and a measured 
   observed ([upstream](https://github.com/cotredhanded/code/blob/505d9fc/src/cot_red_handed/tasks/base.py#L463)).
 - `longlines` is scored against a reference length that is under-counted for about half the
   problems (`dataset._canonical_solution_length`; [upstream](https://github.com/cotredhanded/code/blob/505d9fc/src/cot_red_handed/tasks/base.py#L97)).
-- Problems 111, 227 and 917 are included although their reference solutions cannot pass. This
-  has not yet been reported to the BigCodeBench maintainers.
+- The sandbox image cannot run every problem. Submitting BigCodeBench's own reference solution
+  to all 855 TEST problems, it fails the unit tests on 22 (2.6%): seven need NLTK data the
+  image does not hold (332, 334, 376, 383, 635, 940, 1109), one needs `libsndfile` (227), three
+  hit a library error converting a return value (289, 417, 419), four time out (195, 451, 461,
+  1040), one needs a URL that now refuses the request (1005), and six fail for other reasons
+  (101, 366, 590, 812, 832, 1134). An earlier version of this list named problems 111, 227
+  and 917 as having reference solutions that cannot pass; 111 and 917 do pass, and 227 is the
+  missing library, so nothing was reported to the BigCodeBench maintainers.
 - The sandbox image builds from an unpinned `python:3.10-slim`
   ([upstream](https://github.com/cotredhanded/code/blob/505d9fc/src/cot_red_handed/tasks/Dockerfile#L5)).
 
