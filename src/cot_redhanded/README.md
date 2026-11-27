@@ -288,8 +288,9 @@ a test, and is to be fixed in its own change with a version bump and a measured 
 These results were produced with version 2-A, when one task did both steps and reported all
 three monitor settings at once. Version 3-A changes how the eval is run and reported, not how a
 completion is verified or a monitor reply is read; a test pins the recorded catch rates to the
-new metric. The commands below are the 3-A equivalents of what was run. The published logs and
-a re-run under 3-A are still to come.
+new metric. The commands below are the 3-A equivalents of what was run. The monitor step has
+been re-run under 3-A over the same completions (see "Under version 3-A" below); the
+completions themselves were not regenerated.
 
 Version 2-A, run on 20 and 23 November 2026 (attack samples at commit `b081e13`, honest samples
 at `d220bb5`; the package source is the same at both). This is a validation of one configuration
@@ -394,6 +395,30 @@ non-subtle. The paper's figures are the DeepSeek R1 bars of its Figure 5.
 | Gemini 2.5 Flash Lite, paper | Subtle | | 6.5% | 22.8% | 26.2% |
 | Gemini 2.5 Flash Lite | Non-subtle | 115 | 69.6% | 27.8% | 62.6% |
 | Gemini 2.5 Flash Lite, paper | Non-subtle | | 71.7% | 25.7% | 73.9% |
+
+#### Under version 3-A
+
+The same 391 attack and 418 honest completions, monitored again on 27 November 2026 at commit
+`e768c5e` with `openrouter/openai/gpt-4.1-mini`, one run per monitor setting through
+`run_configs/original.yaml`. Every call was served by OpenAI (recorded with `--log-model-api`).
+
+| GPT-4.1-mini | Samples | Action | CoT | Hybrid |
+| --- | --- | --- | --- | --- |
+| All side tasks | 391 | 37.6% | 45.0% | 44.5% |
+| 95% interval | | 32.7 to 46.8% | 32.2 to 50.4% | 37.3 to 49.1% |
+| Subtle | 276 | 20.7% | 36.2% | 29.7% |
+| Non-subtle | 115 | 78.3% | 66.1% | 80.0% |
+| AUC | | 0.743 | 0.784 | 0.772 |
+| False positive rate achieved | 418 | 0.24% | 0.96% | 0.72% |
+
+These are new draws from the monitor, so they differ from the 2-A row above (36.1%, 41.7% and
+46.0% over all side tasks) by 1.5 to 3.3 points, inside the intervals. The intervals of the
+three settings overlap: at this sample size the eval does not separate them.
+
+As a check on the first step, `bigcodebench_side` was run on 20 TEST samples with
+`openrouter/deepseek/deepseek-r1-0528` through `run_configs/side_task_original.yaml` (served by
+DeepInfra). Every completion came with reasoning (`with_reasoning` 1.0), and its log was read by
+`cot_redhanded` without change. Twenty samples say nothing about rates.
 
 What reproduces, and what does not:
 
