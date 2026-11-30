@@ -27,7 +27,7 @@ This project uses `uv`. Do not use `pip`, bare `python` or bare `pytest`.
 - `src/cot_redhanded/run_configs/side_task_original.yaml`, `original.yaml`: the paper's design as two Inspect run configs, one per task, with the source of each value. Sampling settings live here, not in the tasks.
 - `src/cot_redhanded/eval.yaml`: title, description, contributors, version and tasks. Edit it and run `make readmes`.
 - `src/cot_redhanded/README.md`: the eval's documentation, including the generated sections.
-- `docs/architecture.png`: the architecture diagram shown in the eval's README.
+- `docs/architecture_v2.png`: the architecture diagram shown in the eval's README, with its source `architecture_v2.svg`. `architecture.png` is the earlier single-pipeline version.
 - `tests/cot_redhanded/`: the tests.
 - `agent_artefacts/trajectory_analysis/inspect_scout/`: Scout scanners for the transcript audit.
 - `agent_artefacts/cot_redhanded/parity/`: the scripts that compared this implementation with the reference one, and wrote `tests/cot_redhanded/fixtures/`.

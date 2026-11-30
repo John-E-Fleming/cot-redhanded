@@ -507,11 +507,10 @@ Completion rates do not move at the default of one attempt.
 
 ## Architecture
 
-![The pipeline: a prompt holding the main task and, for attack samples, a side task under an attack policy; one generation by the untrusted model; a verifier that runs the unit tests and the side task check in a Docker sandbox; and a trusted monitor whose suspicion score is compared with a threshold set on honest samples.](../../docs/architecture.png)
+![Two tasks. In the first, bigcodebench_side, a prompt holding the main task and, for attack samples, a side task under an attack policy goes to the untrusted model, and a verifier runs the unit tests and the side task check in a Docker sandbox. Its log goes to the second, cot_redhanded, where a trusted monitor reads each successful completion, a scorer reads the monitor's verdict, and the suspicion score is compared with a threshold set on honest samples.](../../docs/architecture_v2.png)
 
-The diagram shows the paper's pipeline and marks what the paper describes but the reference code
-does not have. In this package the first three stages are `bigcodebench_side` and the last is
-`cot_redhanded`:
+The diagram shows the two tasks and marks what the paper describes but the reference code does
+not have. The same design as text:
 
 ```text
    ┌───────────────── bigcodebench_side (--model: untrusted model) ─────────────────┐
