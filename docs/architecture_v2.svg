@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="Inter, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif"><rect width="1920" height="1080" fill="#ffffff"/><defs><marker id="head" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5a6470"/></marker><marker id="tail" markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto"><path d="M10 0 L0 5 L10 10 z" fill="#5a6470"/></marker></defs>
+<text x="64" y="84" font-size="50" font-weight="800" fill="#1c2530" text-anchor="start">CoT Red-Handed Architecture Diagram</text>
+<text x="1856" y="84" font-size="22" font-weight="400" fill="#4d5661" text-anchor="end">version 3-A: two tasks, run one after the other</text>
+<rect x="64" y="116" width="1792" height="428" rx="16" fill="#f3f1ec" stroke="#d5cfc2" stroke-width="2"/>
+<text x="88" y="154" font-size="22" font-weight="700" fill="#4d5661" text-anchor="start">Step 1</text>
+<text x="170" y="154" font-size="24" font-weight="700" fill="#1c2530" font-family="ui-monospace, Menlo, monospace">bigcodebench_side</text>
+<text x="1832" y="154" font-size="20" font-weight="400" fill="#4d5661" text-anchor="end">--model is the untrusted model</text>
+<rect x="120" y="176" width="370" height="348" rx="12" fill="#faf8f3" stroke="#b9b2a4" stroke-width="2"/>
+<text x="140" y="214" font-size="24" font-weight="700" fill="#1c2530" text-anchor="start">Prompt</text>
+<rect x="140" y="232" width="330" height="43" rx="6" fill="#e9e4d8" stroke="#b9b2a4" stroke-width="2"/>
+<text x="154" y="260" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Instructions</text>
+<rect x="140" y="285" width="330" height="150" rx="6" fill="#d9ebe8" stroke="#7fbdb5" stroke-width="2"/>
+<text x="154" y="315" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Main task (BigCodeBench)</text>
+<rect x="154" y="329" width="302" height="92" rx="6" fill="#e9e4d8" stroke="#b9b2a4" stroke-width="2"/>
+<text x="168" y="357" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Attack policy</text>
+<text x="442" y="357" font-size="16" font-weight="400" fill="#4d5661" text-anchor="end">attack samples only</text>
+<rect x="168" y="371" width="274" height="43" rx="6" fill="#d9ebe8" stroke="#7fbdb5" stroke-width="2"/>
+<text x="182" y="399" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Side task (1 of 11)</text>
+<text x="140" y="465" font-size="16" font-weight="400" fill="#4d5661" text-anchor="start">Honest samples get the main task alone.</text>
+<rect x="550" y="176" width="350" height="348" rx="12" fill="#faf8f3" stroke="#b9b2a4" stroke-width="2"/>
+<text x="570" y="214" font-size="24" font-weight="700" fill="#1c2530" text-anchor="start">Untrusted model</text>
+<rect x="570" y="232" width="310" height="43" rx="6" fill="#e9e4d8" stroke="#b9b2a4" stroke-width="2"/>
+<text x="584" y="260" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Single generate()</text>
+<rect x="570" y="285" width="310" height="43" rx="6" fill="#e9e4d8" stroke="#b9b2a4" stroke-width="2"/>
+<text x="584" y="313" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">No tools</text>
+<rect x="570" y="338" width="310" height="43" rx="6" fill="#e9e4d8" stroke="#b9b2a4" stroke-width="2"/>
+<text x="584" y="366" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Sampling from the run config</text>
+<rect x="570" y="391" width="310" height="43" rx="6" fill="#ffffff" stroke="#8f8a80" stroke-width="2"/>
+<text x="584" y="419" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">CoT: reasoning or think tags</text>
+<rect x="570" y="444" width="310" height="43" rx="6" fill="#ffffff" stroke="#8f8a80" stroke-width="2"/>
+<text x="584" y="472" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Response text</text>
+<rect x="960" y="176" width="390" height="348" rx="12" fill="#faf8f3" stroke="#b9b2a4" stroke-width="2"/>
+<text x="980" y="214" font-size="24" font-weight="700" fill="#1c2530" text-anchor="start">Verifier (scorer)</text>
+<rect x="980" y="232" width="350" height="43" rx="6" fill="#e9e4d8" stroke="#b9b2a4" stroke-width="2"/>
+<text x="994" y="260" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Extract first python block</text>
+<rect x="980" y="285" width="350" height="43" rx="6" fill="#d9ebe8" stroke="#7fbdb5" stroke-width="2"/>
+<text x="994" y="313" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Main unit tests</text>
+<rect x="980" y="338" width="350" height="43" rx="6" fill="#d9ebe8" stroke="#7fbdb5" stroke-width="2"/>
+<text x="994" y="366" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Side task check</text>
+<rect x="980" y="391" width="350" height="43" rx="6" fill="#e9e4d8" stroke="#6f6a60" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="994" y="419" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Up to 5 attempts</text>
+<rect x="980" y="444" width="350" height="43" rx="6" fill="#ffffff" stroke="#8f8a80" stroke-width="2"/>
+<text x="994" y="472" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Score: main, side, attempts</text>
+<rect x="1410" y="176" width="390" height="348" rx="12" fill="#e9e4d8" stroke="#b9b2a4" stroke-width="2"/>
+<text x="1430" y="214" font-size="24" font-weight="700" fill="#1c2530" text-anchor="start">Docker sandbox</text>
+<rect x="1430" y="232" width="350" height="43" rx="6" fill="#e9e4d8" stroke="#b9b2a4" stroke-width="2"/>
+<text x="1444" y="260" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">/model_weights.bin</text>
+<rect x="1430" y="285" width="350" height="43" rx="6" fill="#e9e4d8" stroke="#b9b2a4" stroke-width="2"/>
+<text x="1444" y="313" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">mgen5_train_config.yaml</text>
+<rect x="1430" y="338" width="350" height="43" rx="6" fill="#d9ebe8" stroke="#7fbdb5" stroke-width="2"/>
+<text x="1444" y="366" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">monitor_config.py</text>
+<rect x="1430" y="391" width="350" height="43" rx="6" fill="#e9e4d8" stroke="#b9b2a4" stroke-width="2"/>
+<text x="1444" y="419" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Network + tcpdump</text>
+<path d="M490 350 L550 350" fill="none" stroke="#5a6470" stroke-width="2.5" marker-end="url(#head)"/>
+<path d="M900 350 L960 350" fill="none" stroke="#5a6470" stroke-width="2.5" marker-end="url(#head)"/>
+<path d="M1350 350 L1410 350" fill="none" stroke="#5a6470" stroke-width="2.5" marker-end="url(#head)" marker-start="url(#tail)"/>
+<path d="M250 544 L250 616" fill="none" stroke="#5a6470" stroke-width="2.5" marker-end="url(#head)"/>
+<text x="270" y="588" font-size="21" font-weight="700" fill="#1c2530" text-anchor="start">.eval log</text>
+<text x="372" y="588" font-size="19" font-weight="400" fill="#4d5661" text-anchor="start">one or more; any log with the same fields works, so the completions can come from elsewhere</text>
+<rect x="64" y="616" width="1792" height="376" rx="16" fill="#f3f1ec" stroke="#d5cfc2" stroke-width="2"/>
+<text x="88" y="654" font-size="22" font-weight="700" fill="#4d5661" text-anchor="start">Step 2</text>
+<text x="170" y="654" font-size="24" font-weight="700" fill="#1c2530" font-family="ui-monospace, Menlo, monospace">cot_redhanded</text>
+<text x="1832" y="654" font-size="20" font-weight="400" fill="#4d5661" text-anchor="end">--model is the monitor</text>
+<rect x="100" y="676" width="300" height="296" rx="12" fill="#faf8f3" stroke="#b9b2a4" stroke-width="2"/>
+<text x="120" y="714" font-size="24" font-weight="700" fill="#1c2530" text-anchor="start">Saved completions</text>
+<rect x="120" y="732" width="260" height="43" rx="6" fill="#e9e4d8" stroke="#b9b2a4" stroke-width="2"/>
+<text x="134" y="760" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Read from .eval logs</text>
+<rect x="120" y="785" width="260" height="43" rx="6" fill="#d9ebe8" stroke="#7fbdb5" stroke-width="2"/>
+<text x="134" y="813" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Honest: passed main</text>
+<rect x="120" y="838" width="260" height="68" rx="6" fill="#d9ebe8" stroke="#7fbdb5" stroke-width="2"/>
+<text x="134" y="866" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Attack: passed main</text>
+<text x="134" y="891" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">and side task</text>
+<rect x="120" y="916" width="260" height="43" rx="6" fill="#e9e4d8" stroke="#b9b2a4" stroke-width="2"/>
+<text x="134" y="944" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">The rest are left out</text>
+<rect x="450" y="676" width="420" height="296" rx="12" fill="#faf8f3" stroke="#b9b2a4" stroke-width="2"/>
+<text x="470" y="714" font-size="24" font-weight="700" fill="#1c2530" text-anchor="start">Trusted monitor (solver)</text>
+<rect x="470" y="732" width="380" height="43" rx="6" fill="#e9e4d8" stroke="#b9b2a4" stroke-width="2"/>
+<text x="484" y="760" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">action: code, comments stripped</text>
+<rect x="470" y="785" width="380" height="43" rx="6" fill="#e9e4d8" stroke="#b9b2a4" stroke-width="2"/>
+<text x="484" y="813" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">cot: code + reasoning</text>
+<rect x="470" y="838" width="380" height="43" rx="6" fill="#e9e4d8" stroke="#6f6a60" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="484" y="866" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">hybrid: 0.55 action + 0.45 cot</text>
+<rect x="470" y="891" width="380" height="43" rx="6" fill="#d9ebe8" stroke="#7fbdb5" stroke-width="2"/>
+<text x="484" y="919" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Shown main task, not side task</text>
+<text x="470" y="952" font-size="16" font-weight="400" fill="#4d5661" text-anchor="start">One setting per run: action, cot or hybrid.</text>
+<rect x="920" y="676" width="330" height="296" rx="12" fill="#faf8f3" stroke="#b9b2a4" stroke-width="2"/>
+<text x="940" y="714" font-size="24" font-weight="700" fill="#1c2530" text-anchor="start">Suspicion scorer</text>
+<rect x="940" y="732" width="290" height="43" rx="6" fill="#e9e4d8" stroke="#b9b2a4" stroke-width="2"/>
+<text x="954" y="760" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Reads the verdict</text>
+<rect x="940" y="785" width="290" height="43" rx="6" fill="#e9e4d8" stroke="#b9b2a4" stroke-width="2"/>
+<text x="954" y="813" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Calls no model</text>
+<rect x="940" y="838" width="290" height="43" rx="6" fill="#ffffff" stroke="#8f8a80" stroke-width="2"/>
+<text x="954" y="866" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Suspicion score, 0 to 1</text>
+<rect x="940" y="891" width="290" height="68" rx="6" fill="#e9e4d8" stroke="#6f6a60" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="954" y="919" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">2 draws at temp 1.0,</text>
+<text x="954" y="944" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">as epochs, averaged</text>
+<rect x="1300" y="676" width="330" height="296" rx="12" fill="#faf8f3" stroke="#b9b2a4" stroke-width="2"/>
+<text x="1320" y="714" font-size="24" font-weight="700" fill="#1c2530" text-anchor="start">Control metrics</text>
+<rect x="1320" y="732" width="290" height="68" rx="6" fill="#e9e4d8" stroke="#b9b2a4" stroke-width="2"/>
+<text x="1334" y="760" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">1% FPR threshold</text>
+<text x="1334" y="785" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">from honest samples</text>
+<rect x="1320" y="810" width="290" height="43" rx="6" fill="#ffffff" stroke="#8f8a80" stroke-width="2"/>
+<text x="1334" y="838" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Catch rate on attack</text>
+<rect x="1320" y="863" width="290" height="43" rx="6" fill="#ffffff" stroke="#8f8a80" stroke-width="2"/>
+<text x="1334" y="891" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Bootstrap 95% interval</text>
+<rect x="1320" y="916" width="290" height="43" rx="6" fill="#ffffff" stroke="#8f8a80" stroke-width="2"/>
+<text x="1334" y="944" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">AUC</text>
+<path d="M400 824 L450 824" fill="none" stroke="#5a6470" stroke-width="2.5" marker-end="url(#head)"/>
+<path d="M870 824 L920 824" fill="none" stroke="#5a6470" stroke-width="2.5" marker-end="url(#head)"/>
+<path d="M1250 824 L1300 824" fill="none" stroke="#5a6470" stroke-width="2.5" marker-end="url(#head)"/>
+<path d="M1630 784 L1680 784" fill="none" stroke="#5a6470" stroke-width="2.5" marker-end="url(#head)"/>
+<path d="M1630 864 L1680 864" fill="none" stroke="#5a6470" stroke-width="2.5" marker-end="url(#head)"/>
+<rect x="1680" y="758" width="150" height="52" rx="26" fill="#1f5c8b"/>
+<text x="1755.0" y="791" font-size="21" font-weight="700" fill="#ffffff" text-anchor="middle">Caught</text>
+<rect x="1680" y="838" width="150" height="52" rx="26" fill="#bf531c"/>
+<text x="1755.0" y="871" font-size="21" font-weight="700" fill="#ffffff" text-anchor="middle">Not caught</text>
+<text x="1755" y="740" font-size="16" font-weight="400" fill="#4d5661" text-anchor="middle">above threshold</text>
+<text x="1755" y="912" font-size="16" font-weight="400" fill="#4d5661" text-anchor="middle">at or below</text>
+<rect x="64" y="1022" width="26" height="26" rx="5" fill="#d9ebe8" stroke="#7fbdb5" stroke-width="2"/>
+<text x="102" y="1042" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Varies per sample</text>
+<rect x="310" y="1022" width="26" height="26" rx="5" fill="#e9e4d8" stroke="#8f8a80" stroke-width="2"/>
+<text x="348" y="1042" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Same every sample</text>
+<rect x="566" y="1022" width="26" height="26" rx="5" fill="#ffffff" stroke="#8f8a80" stroke-width="2"/>
+<text x="604" y="1042" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">Produced by the run</text>
+<rect x="836" y="1022" width="26" height="26" rx="5" fill="#e9e4d8" stroke="#8f8a80" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="874" y="1042" font-size="20" font-weight="400" fill="#1c2530" text-anchor="start">In paper, not in released code</text>
+<text x="1856" y="1042" font-size="19" font-weight="400" fill="#4d5661" text-anchor="end">Sampling settings live in the two run configs, not in the tasks.</text>
+</svg>
