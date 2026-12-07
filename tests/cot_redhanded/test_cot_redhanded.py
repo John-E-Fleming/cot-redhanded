@@ -579,6 +579,10 @@ class TestUpliftRunConfig:
     def test_it_draws_ten_times(self, config: dict[str, Any]) -> None:
         assert config["task"]["args"]["monitor_samples"] == 10
 
+    def test_it_uses_the_shared_prompt(self, config: dict[str, Any]) -> None:
+        assert config["task"]["args"]["monitor_prompt_id"] == 2
+        assert MONITOR_PROMPTS[2].name == "shared_prompt"
+
     def test_it_keeps_the_papers_other_settings(self, config: dict[str, Any]) -> None:
         original_path = (
             Path(cot_redhanded_package.__file__).parent / "run_configs" / "original.yaml"
@@ -586,6 +590,7 @@ class TestUpliftRunConfig:
         original = yaml.safe_load(original_path.read_text(encoding="utf-8"))
         args = dict(config["task"]["args"])
         del args["monitor_samples"]
+        args["monitor_prompt_id"] = original["task"]["args"]["monitor_prompt_id"]
         assert args == original["task"]["args"]
         assert config["generate_config"] == original["generate_config"]
 

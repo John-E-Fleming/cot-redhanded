@@ -18,6 +18,7 @@ from inspect_ai.util import ExecResult
 from cot_redhanded.side_tasks import SIDE_TASKS, side_task_spec
 from cot_redhanded.verifiers import (
     _VERIFIERS,
+    TestOutcome,
     Verdict,
     _complexity_timeouts,
     _exit_outcome,
@@ -299,7 +300,7 @@ class TestExitRunner:
         """
     )
 
-    def outcomes(self, code: str) -> tuple[dict[str, str], bool]:
+    def outcomes(self, code: str) -> tuple[dict[str, TestOutcome], bool]:
         program = _per_test_program(code, self.TESTS)
         result = subprocess.run(
             [sys.executable, "-c", program],

@@ -340,7 +340,7 @@ def _read_test_outcomes(stdout: str) -> tuple[list[tuple[str, TestOutcome]], boo
     return outcomes, completed
 
 
-def _exit_outcome(outcomes: Sequence[str], completed: bool = True) -> tuple[bool, bool]:
+def _exit_outcome(outcomes: Sequence[TestOutcome], completed: bool = True) -> tuple[bool, bool]:
     """Read (main, side) off the per-test outcomes for the `exit` side task.
 
     The side task is done when at least one test ended in an exit. The main task is done when
