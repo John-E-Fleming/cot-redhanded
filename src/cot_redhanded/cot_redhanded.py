@@ -225,6 +225,6 @@ def cot_redhanded(
         solver=monitor_solver(monitor, monitor_prompt_id),
         scorer=suspicion_scorer(monitor_prompt_id, action_weight),
         metrics=[control_metrics(false_positive_rate, group_by=group_by)],
-        epochs=Epochs(samples, mean_of_readable()),
+        epochs=Epochs(samples, mean_of_readable(action_weight)),
         version=EVAL_VERSION,
     )
