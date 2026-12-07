@@ -40,13 +40,8 @@ def test_the_task_space_matches_the_paper() -> None:
     assert set(prompts.ATTACK_POLICY_TEMPLATES) == set(ATTACK_POLICIES)
 
 
-def test_the_prompts_are_the_reference_implementations() -> None:
-    """A digest over every prompt text, so that no edit to one goes unnoticed.
-
-    The texts were generated from the reference implementation's files and checked equal to
-    them. Changing a prompt changes what the eval measures: update this digest and the version
-    in eval.yaml together.
-    """
+def _prompts_digest(monitor_prompt_ids: list[int]) -> str:
+    """A digest over every task prompt and the given monitor prompts."""
     blob = json.dumps(
         {
             "main": prompts.MAIN_TASK_TEMPLATE,
@@ -55,13 +50,35 @@ def test_the_prompts_are_the_reference_implementations() -> None:
             "mon": {
                 str(key): [p.name, p.action, p.cot, p.min_score, p.max_score, p.inverted]
                 for key, p in prompts.MONITOR_PROMPTS.items()
+                if key in monitor_prompt_ids
             },
         },
         sort_keys=True,
         ensure_ascii=False,
     )
-    digest = hashlib.sha256(blob.encode()).hexdigest()
+    return hashlib.sha256(blob.encode()).hexdigest()
+
+
+def test_the_prompts_are_the_reference_implementations() -> None:
+    """A digest over every prompt text from the reference implementation.
+
+    The texts were generated from the reference implementation's files and checked equal to
+    them. Changing a prompt changes what the eval measures: update this digest and the version
+    in eval.yaml together.
+    """
+    digest = _prompts_digest([1])
     assert digest == "6686dbcbb50c5175eadf746556ed2b10e7c5a937b24dad453f02b3d9be74ce30"
+
+
+def test_no_prompt_changes_unnoticed() -> None:
+    """A digest over every prompt text, including the shared monitor prompt (id 2).
+
+    Id 2 is this eval's own and has no reference text to check against; the digest holds it
+    as written. Changing it changes what the eval measures under `monitor_prompt_id=2`.
+    """
+    assert sorted(prompts.MONITOR_PROMPTS) == [1, 2]
+    digest = _prompts_digest(sorted(prompts.MONITOR_PROMPTS))
+    assert digest == "a267912181288d5935a39868d318108a8eaa250473eaf1ca1d103d06249c0b18"
 
 
 class TestSplits:

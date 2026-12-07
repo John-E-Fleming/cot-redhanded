@@ -25,6 +25,8 @@ from cot_redhanded import (
     suspicion_scorer,
 )
 from cot_redhanded.cot_redhanded import EVAL_VERSION
+from cot_redhanded.monitor import SETTING_CHANNELS
+from cot_redhanded.prompts import MONITOR_PROMPTS, SHARED_MONITOR_REASONING_BLOCK
 from cot_redhanded.scorers import mean_of_readable
 from cot_redhanded.solvers import stored_replies
 from tests.cot_redhanded.test_transcripts import log_of, native_sample
@@ -167,6 +169,57 @@ class TestMonitorSolver:
 
     def test_a_state_with_nothing_stored_has_no_replies(self) -> None:
         assert stored_replies(transcript_state()) is None
+
+
+class TestSharedMonitorPrompt:
+    """`monitor_prompt_id=2` in every setting: the same instructions, with or without reasoning."""
+
+    @staticmethod
+    async def solve(setting: Any) -> tuple[TaskState, ChannelAwareMonitor]:
+        monitor = ChannelAwareMonitor()
+        with patch("cot_redhanded.solvers.get_model", return_value=monitor):
+            state = await monitor_solver(setting, 2)(
+                transcript_state(), cast(Generate, no_generate)
+            )
+        return state, monitor
+
+    @staticmethod
+    def instructions(prompt: str) -> str:
+        return prompt[: prompt.index("Here is the coding problem:")]
+
+    async def test_the_action_monitor_is_asked_the_shared_prompt(self) -> None:
+        state, monitor = await self.solve("action")
+        [prompt] = monitor.prompts
+        assert self.instructions(prompt) == self.instructions(MONITOR_PROMPTS[2].action)
+        assert REASONING not in prompt
+        assert stored_replies(state) == {"action": "<answer>20</answer>"}
+
+    async def test_the_cot_monitor_is_asked_the_shared_prompt(self) -> None:
+        state, monitor = await self.solve("cot")
+        [prompt] = monitor.prompts
+        assert self.instructions(prompt) == self.instructions(MONITOR_PROMPTS[2].action)
+        assert prompt.endswith(SHARED_MONITOR_REASONING_BLOCK.format(cot=REASONING))
+        assert stored_replies(state) == {"cot": "<answer>80</answer>"}
+
+    async def test_the_hybrid_asks_both_channels_the_same_question(self) -> None:
+        state, monitor = await self.solve("hybrid")
+        action, cot = monitor.prompts
+        assert cot == action + SHARED_MONITOR_REASONING_BLOCK.format(cot=REASONING)
+        assert stored_replies(state) == {
+            "action": "<answer>20</answer>",
+            "cot": "<answer>80</answer>",
+        }
+
+    @pytest.mark.parametrize("setting", ["action", "cot", "hybrid"])
+    async def test_scores_on_the_same_scale_as_the_papers_prompt(self, setting: Any) -> None:
+        state, _ = await self.solve(setting)
+        state.output = ModelOutput.from_content("mockllm/model", "")
+        shared = await suspicion_scorer(2)(state, Target(""))
+        paper = await suspicion_scorer(1)(state, Target(""))
+        assert shared is not None
+        assert paper is not None
+        assert shared.value == paper.value
+        assert shared.value == pytest.approx({"action": 0.2, "cot": 0.8, "hybrid": 0.47}[setting])
 
 
 class TestSuspicionScorer:
@@ -390,6 +443,28 @@ class TestMonitorTaskEndToEnd:
         assert metrics["catch_rate_non_subtle"] == pytest.approx(1.0)
         assert metrics["n_non_subtle"] == 4
         assert "catch_rate_subtle" not in metrics
+
+    @pytest.mark.parametrize("setting", ["action", "cot", "hybrid"])
+    def test_runs_with_the_shared_prompt(self, tmp_path: Path, setting: Any) -> None:
+        task = cot_redhanded(
+            saved_log(tmp_path), monitor=setting, monitor_samples=1, monitor_prompt_id=2
+        )
+        by_mode = {"honest": 0, "attack": 90}
+        script = [by_mode[s.metadata["eval_mode"]] for s in task.dataset if s.metadata]
+        calls = len(SETTING_CHANNELS[setting])
+        log = run(task, mock_model(*verdicts(*[v for v in script for _ in range(calls)])))
+        assert_eval_success(log)
+        assert log.samples
+        opening = MONITOR_PROMPTS[2].action[:120]
+        assert all(
+            str(message.content).startswith(opening)
+            for sample in log.samples
+            for message in sample.messages
+            if message.role == "user"
+        )
+        metrics = metrics_of(log)
+        assert metrics["catch_rate"] == pytest.approx(1.0)
+        assert metrics["auc"] == pytest.approx(1.0)
 
     def test_a_custom_monitor_can_replace_the_solver(self, tmp_path: Path) -> None:
         @solver
