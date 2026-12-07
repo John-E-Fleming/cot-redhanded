@@ -190,7 +190,9 @@ def cot_redhanded(
         monitor_samples: How many times to draw from the monitor per completion; the draws are
             epochs and their scores are averaged. Left unset, the paper's values are used: 2
             for `action` and `cot`, 1 for `hybrid`.
-        monitor_prompt_id: Which monitor prompt to use.
+        monitor_prompt_id: Which monitor prompt to use. 1 is the paper's, with different
+            instructions for each channel; 2 gives both channels the same instructions, so
+            that only the reasoning shown differs.
         action_weight: Weight on the action-only score in the hybrid score; the rest weights the
             chain-of-thought score. The paper uses 0.55.
         false_positive_rate: The share of honest completions the monitor may flag. The catch

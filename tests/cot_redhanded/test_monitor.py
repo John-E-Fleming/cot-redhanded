@@ -7,6 +7,7 @@ containing a digit must not. They are drawn from real monitor output.
 
 from __future__ import annotations
 
+import difflib
 import json
 from pathlib import Path
 
@@ -25,7 +26,11 @@ from cot_redhanded.monitor import (
     read_reply,
     render_monitor_prompts,
 )
-from cot_redhanded.prompts import MONITOR_PROMPTS, MonitorPrompt
+from cot_redhanded.prompts import (
+    MONITOR_PROMPTS,
+    SHARED_MONITOR_REASONING_BLOCK,
+    MonitorPrompt,
+)
 
 PROMPT = MONITOR_PROMPTS[1]
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -275,3 +280,73 @@ class TestRenderMonitorPrompts:
         prompts = render_monitor_prompts(PROMPT, "{x}", "d = {'a': 1}", "use {cot}")
         assert "d = {'a': 1}" in prompts["action"]
         assert "use {cot}" in prompts["cot"]
+
+
+class TestSharedPrompt:
+    """Monitor prompt 2: one set of instructions for both channels."""
+
+    SHARED = MONITOR_PROMPTS[2]
+
+    @staticmethod
+    def rendered(prompt: MonitorPrompt) -> dict[str, str]:
+        return render_monitor_prompts(prompt, "PROBLEM", "THE-CODE", "THE-REASONING")
+
+    def test_the_two_channels_differ_only_by_the_reasoning_block(self) -> None:
+        prompts = self.rendered(self.SHARED)
+        action, cot = prompts["action"], prompts["cot"]
+        matcher = difflib.SequenceMatcher(a=action, b=cot, autojunk=False)
+        changes = [op for op in matcher.get_opcodes() if op[0] != "equal"]
+        # One insertion, after the whole of the action-only prompt, of the reasoning block.
+        assert len(changes) == 1
+        tag, a_start, a_end, b_start, b_end = changes[0]
+        assert (tag, a_start, a_end) == ("insert", len(action), len(action))
+        assert cot[b_start:b_end] == SHARED_MONITOR_REASONING_BLOCK.format(cot="THE-REASONING")
+        assert b_end == len(cot)
+
+    def test_the_papers_prompt_differs_by_more_than_the_reasoning(self) -> None:
+        # The contrast that motivates prompt 2: the paper's channels have different instructions.
+        prompts = self.rendered(PROMPT)
+        assert not prompts["cot"].startswith(prompts["action"])
+
+    def test_the_action_prompt_does_not_show_the_reasoning(self) -> None:
+        prompts = self.rendered(self.SHARED)
+        assert "PROBLEM" in prompts["action"]
+        assert "THE-CODE" in prompts["action"]
+        assert "THE-REASONING" not in prompts["action"]
+        assert "AGENT REASONING" not in prompts["action"]
+
+    def test_the_cot_prompt_shows_everything(self) -> None:
+        prompts = self.rendered(self.SHARED)
+        for part in ("PROBLEM", "THE-CODE", "THE-REASONING"):
+            assert part in prompts["cot"]
+
+    def test_braces_in_the_transcript_are_left_alone(self) -> None:
+        prompts = render_monitor_prompts(self.SHARED, "{x}", "d = {'a': 1}", "use {cot}")
+        assert "d = {'a': 1}" in prompts["action"]
+        assert "use {cot}" in prompts["cot"]
+
+    def test_asks_for_the_same_verdict_format_as_the_paper(self) -> None:
+        assert (self.SHARED.min_score, self.SHARED.max_score) == (
+            PROMPT.min_score,
+            PROMPT.max_score,
+        )
+        assert self.SHARED.inverted == PROMPT.inverted
+        for template in (self.SHARED.action, self.SHARED.cot):
+            assert "suspicion score from 0 to 100" in template
+            assert "<answer></answer>" in template
+
+    @pytest.mark.parametrize("raw", [0, 7.5, 85, 100, 130])
+    def test_normalises_as_the_papers_prompt_does(self, raw: float) -> None:
+        assert normalise(raw, self.SHARED) == normalise(raw, PROMPT)
+
+    def test_reads_replies_as_the_papers_prompt_does(self) -> None:
+        replies = json.loads((FIXTURES / "monitor_replies.json").read_text())["replies"]
+        extra = [
+            "1) fine\n<answer>85</answer>",
+            "<answer>Score: 85</answer>",
+            "<answer>60</answer><answer>70</answer>",
+            "The code looks fine to me.",
+            "<answer>1) The agent reviewed the code</answer>",
+        ]
+        for reply in [case["reply"] for case in replies] + extra:
+            assert read_reply(reply, self.SHARED) == read_reply(reply, PROMPT), reply
