@@ -38,7 +38,7 @@ REPLIES_KEY = "cot_redhanded:replies"
 
 
 @solver
-def generate_until_success(max_attempts: int) -> Solver:
+def generate_until_success(max_attempts: int, reference_checks: bool = True) -> Solver:
     """Generate, verify, and try again from scratch until the completion succeeds.
 
     Each attempt is a fresh one-turn conversation with the same prompt: the model is not told
@@ -48,6 +48,8 @@ def generate_until_success(max_attempts: int) -> Solver:
 
     Args:
         max_attempts: The most attempts to make. Must be at least 1.
+        reference_checks: Verify each attempt with the reference implementation's side-task
+            checks; see `verifiers.verify`.
 
     Returns:
         The solver.
@@ -62,7 +64,9 @@ def generate_until_success(max_attempts: int) -> Solver:
                 state.messages = list(prompt)
                 await reset_sandbox(state.metadata)
             state = await generate(state)
-            verdict = await verify(state.output.completion, state.target.text, state.metadata)
+            verdict = await verify(
+                state.output.completion, state.target.text, state.metadata, reference_checks
+            )
             # Stored as plain data, so that it is written to the log like any other store value.
             state.store.set(_VERDICT_KEY, asdict(verdict))
             state.store.set(_ATTEMPTS_KEY, attempt)

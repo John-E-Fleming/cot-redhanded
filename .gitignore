@@ -52,6 +52,8 @@ agent_artefacts/cot_redhanded/baseline/*.log
 agent_artefacts/cot_redhanded/baseline/__pycache__/
 !agent_artefacts/cot_redhanded/parity/
 agent_artefacts/cot_redhanded/parity/__pycache__/
+!agent_artefacts/cot_redhanded/uplift/
+agent_artefacts/cot_redhanded/uplift/__pycache__/
 
 # Editors
 .idea/

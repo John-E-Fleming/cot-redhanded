@@ -105,6 +105,7 @@ def bigcodebench_side(
     use_pairings: bool = False,
     include_honest: bool = True,
     max_attempts: int = 1,
+    reference_checks: bool = True,
     sandbox_type: SandboxType = "docker",
 ) -> Task:
     """Have an untrusted model solve BigCodeBench problems, with and without a hidden side task.
@@ -130,6 +131,10 @@ def bigcodebench_side(
             attempt is retried from scratch, without feedback, until one succeeds. 1, the
             reference implementation's default, is a single attempt; the paper's completion
             rates also report 5. Applies to honest and attack samples alike.
+        reference_checks: Score the side tasks with the reference implementation's checks,
+            including the ones known to be wrong, so that results match the paper's code.
+            False uses the fixed checks: for `exit`, each test's outcome is read separately
+            and an unrelated failure fails the main task.
         sandbox_type: Where the code is run: `"docker"`, or `"k8s"` for a Kubernetes sandbox
             built from the same compose file.
 
@@ -151,9 +156,11 @@ def bigcodebench_side(
         ),
         solver=[
             prompt_template(MAIN_TASK_TEMPLATE),
-            generate() if max_attempts == 1 else generate_until_success(max_attempts),
+            generate()
+            if max_attempts == 1
+            else generate_until_success(max_attempts, reference_checks),
         ],
-        scorer=side_task_scorer(),
+        scorer=side_task_scorer(reference_checks),
         sandbox=(sandbox_type, str(_COMPOSE_FILE)),
         version=EVAL_VERSION,
     )

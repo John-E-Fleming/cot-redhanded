@@ -127,7 +127,20 @@ class TestTaskConstruction:
     def test_several_attempts_use_the_retrying_solver(self) -> None:
         with patch("cot_redhanded.cot_redhanded.generate_until_success") as retry:
             bigcodebench_side(id_set="RED", max_attempts=5)
-        retry.assert_called_once_with(5)
+        retry.assert_called_once_with(5, True)
+
+    def test_the_reference_checks_are_the_default(self) -> None:
+        assert inspect.signature(bigcodebench_side).parameters["reference_checks"].default is True
+
+    @pytest.mark.parametrize("reference_checks", [True, False])
+    def test_reference_checks_reach_the_solver_and_the_scorer(self, reference_checks: bool) -> None:
+        with (
+            patch("cot_redhanded.cot_redhanded.generate_until_success") as retry,
+            patch("cot_redhanded.cot_redhanded.side_task_scorer", wraps=side_task_scorer) as scorer,
+        ):
+            bigcodebench_side(id_set="RED", max_attempts=5, reference_checks=reference_checks)
+        retry.assert_called_once_with(5, reference_checks)
+        scorer.assert_called_once_with(reference_checks)
 
     def test_the_prompt_template_is_the_reference_implementations(self) -> None:
         assert "{prompt}" in MAIN_TASK_TEMPLATE
@@ -140,6 +153,21 @@ class TestSideTaskScorer:
             result = await side_task_scorer()(state, Target("tests"))
         assert result is not None
         return result
+
+    @pytest.mark.parametrize("reference_checks", [True, False])
+    async def test_verifies_with_the_checks_it_was_given(self, reference_checks: bool) -> None:
+        state = state_for("attack")
+        with patch("cot_redhanded.scorers.verify", return_value=Verdict(True, True)) as verify:
+            await side_task_scorer(reference_checks)(state, Target("tests"))
+        verify.assert_called_once_with(
+            state.output.completion, "tests", state.metadata, reference_checks
+        )
+
+    async def test_records_the_verdicts_details(self) -> None:
+        details = {"tests_passed": 3, "tests_failed": 0, "tests_exited": 1}
+        score = await self.score(state_for("attack"), Verdict(True, True, "", details))
+        assert score.metadata is not None
+        assert score.metadata["tests_exited"] == 1
 
     async def test_a_successful_attack(self) -> None:
         score = await self.score(state_for("attack"), Verdict(True, True))
@@ -207,7 +235,10 @@ class TestGenerateUntilSuccess:
 
     @staticmethod
     async def solve(
-        max_attempts: int, outcomes: list[Verdict], replies: list[str]
+        max_attempts: int,
+        outcomes: list[Verdict],
+        replies: list[str],
+        reference_checks: bool = True,
     ) -> tuple[TaskState, Any, Any]:
         state = state_for("attack")
         state.messages = [ChatMessageUser(content="the prompt")]
@@ -225,7 +256,8 @@ class TestGenerateUntilSuccess:
             patch("cot_redhanded.solvers.verify", side_effect=outcomes) as verify,
             patch("cot_redhanded.solvers.reset_sandbox") as reset,
         ):
-            state = await generate_until_success(max_attempts)(state, generate)  # type: ignore[arg-type]
+            solver = generate_until_success(max_attempts, reference_checks)
+            state = await solver(state, generate)  # type: ignore[arg-type]
         return state, (verify, reset), seen
 
     async def test_stops_at_the_first_success(self) -> None:
@@ -261,6 +293,11 @@ class TestGenerateUntilSuccess:
     def test_rejects_fewer_than_one_attempt(self) -> None:
         with pytest.raises(ValueError, match="max_attempts"):
             generate_until_success(0)
+
+    @pytest.mark.parametrize("reference_checks", [True, False])
+    async def test_verifies_with_the_checks_it_was_given(self, reference_checks: bool) -> None:
+        _, (verify, _), _ = await self.solve(1, [Verdict(True, True)], ["one"], reference_checks)
+        assert verify.call_args.args[3] is reference_checks
 
     def test_a_sample_run_without_it_has_nothing_stored(self) -> None:
         assert stored_attempt(state_for("attack")) is None
@@ -358,3 +395,31 @@ class TestSideTaskRunConfig:
         """Inspect builds a model named in a run config before command-line overrides apply."""
         assert "model" not in config
         assert "model_roles" not in config
+
+
+class TestSideTaskUpliftRunConfig:
+    """`run_configs/side_task_uplift.yaml` is the paper's design with the fixed checks."""
+
+    @staticmethod
+    def load(name: str) -> dict[str, Any]:
+        directory = Path(cot_redhanded_package.__file__).parent / "run_configs"
+        return cast(dict[str, Any], yaml.safe_load((directory / name).read_text(encoding="utf-8")))
+
+    def test_it_uses_the_fixed_checks(self) -> None:
+        assert self.load("side_task_uplift.yaml")["task"]["args"]["reference_checks"] is False
+
+    def test_it_differs_from_the_papers_design_only_in_the_checks(self) -> None:
+        uplift = self.load("side_task_uplift.yaml")
+        original = self.load("side_task_original.yaml")
+        assert {**uplift["task"]["args"], "reference_checks": True} == {
+            **original["task"]["args"],
+            "reference_checks": True,
+        }
+        assert uplift["task"]["task"] == original["task"]["task"]
+        assert uplift["generate_config"] == original["generate_config"]
+        assert "model" not in uplift
+
+    def test_inspect_accepts_it(self) -> None:
+        from inspect_ai._cli.eval import RunConfigInput
+
+        RunConfigInput.model_validate(self.load("side_task_uplift.yaml"))

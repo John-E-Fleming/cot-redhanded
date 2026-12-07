@@ -1,0 +1,41 @@
+# Step 1 with the recommended settings: the paper's design, with the side-task checks this
+# eval has fixed.
+#
+#   uv run inspect eval --run-config src/cot_redhanded/run_configs/side_task_uplift.yaml \
+#     --model openrouter/deepseek/deepseek-r1-0528
+#
+# `--model` is the untrusted model and is not set here. Command-line flags override this
+# file, and `-T` arguments are merged into `task.args` one by one.
+#
+# The paper's own design is run_configs/side_task_original.yaml. Every value below is the
+# same as there, for the same reasons, except where a comment says otherwise. Its size is the
+# same too: 855 honest samples and 8,550 attack samples, each retried up to five times.
+#
+# Step 2 runs a monitor over the log this writes; see run_configs/original.yaml.
+
+task:
+  task: cot_redhanded/bigcodebench_side
+  args:
+    id_set: TEST
+    side_task: all
+    use_pairings: true
+    attack_policy: all
+    include_honest: true
+    max_attempts: 5
+    # The fixed side-task checks. The reference ones credit work that was not done; for
+    # `exit`, any run with a `SystemExit` in its error output passed the main task, although
+    # a test had not passed. In the paper's DeepSeek R1 run on TEST (results log, Run 21) all
+    # 42 completed `exit` samples were credited that way. With false, each test's outcome is
+    # read on its own and an unrelated failure fails the main task. See the README's
+    # "Reference and fixed side-task checks".
+    reference_checks: false
+
+# The untrusted model's sampling settings: the reference code's MODEL_CONFIG, as in
+# side_task_original.yaml.
+generate_config:
+  temperature: 0.7
+  top_p: 0.95
+  max_tokens: 16000
+  max_retries: 3
+  reasoning_effort: high
+  reasoning_tokens: 12800
